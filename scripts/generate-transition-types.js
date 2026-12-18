@@ -51,7 +51,7 @@ async function run() {
 
   const typeDefinitions = [
     "// THIS FILE IS GENERATED - DO NOT EDIT DIRECTLY",
-    "// make edits in scripts/generate-types.ts",
+    "// make edits in scripts/generate-transition-types.ts",
     "",
     `import type { webhooks as OpenAPIWebhooks } from "@octokit/openapi-webhooks-types";`,
     "",
@@ -77,7 +77,7 @@ async function run() {
     }
 
     const groupedEventType = `export type ${snakeToPascalCase(eventName)}Event = ${webhookArray
-      .map(([, key]) => `WebhookEventDefinition<"${key}">`)
+      .map(([, webhookDefinitionKey]) => `WebhookEventDefinition<"${webhookDefinitionKey}">`)
       .join(" | ")};`;
     typeDefinitions.push(groupedEventType);
   }
@@ -87,7 +87,7 @@ async function run() {
     ...Object.entries(eventsMap).map(
       ([eventName, webhooks]) =>
         `"${eventName}": ${Array.from(webhooks.values())
-          .map((key) => `WebhookEventDefinition<"${key}">`)
+          .map((webhookDefinitionKey) => `WebhookEventDefinition<"${webhookDefinitionKey}">`)
           .join(" | ")}`,
     ),
     "};",
