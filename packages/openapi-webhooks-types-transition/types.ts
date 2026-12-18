@@ -244,12 +244,12 @@ export type IssueDependenciesEvent =
   | WebhookEventDefinition<"issue-dependencies-blocking-added">
   | WebhookEventDefinition<"issue-dependencies-blocking-removed">;
 export type IssueRelatesToRelatesToAddedEvent =
-  WebhookEventDefinition<"issue-relates-to-relates-to-added">;
+  WebhookEventDefinition<"issue-relates-to-added">;
 export type IssueRelatesToRelatesToRemovedEvent =
-  WebhookEventDefinition<"issue-relates-to-relates-to-removed">;
+  WebhookEventDefinition<"issue-relates-to-removed">;
 export type IssueRelatesToEvent =
-  | WebhookEventDefinition<"issue-relates-to-relates-to-added">
-  | WebhookEventDefinition<"issue-relates-to-relates-to-removed">;
+  | WebhookEventDefinition<"issue-relates-to-added">
+  | WebhookEventDefinition<"issue-relates-to-removed">;
 export type IssuesAssignedEvent = WebhookEventDefinition<"issues-assigned">;
 export type IssuesClosedEvent = WebhookEventDefinition<"issues-closed">;
 export type IssuesDeletedEvent = WebhookEventDefinition<"issues-deleted">;
@@ -883,8 +883,8 @@ export type EventPayloadMap = {
     | WebhookEventDefinition<"issue-dependencies-blocking-added">
     | WebhookEventDefinition<"issue-dependencies-blocking-removed">;
   issue_relates_to:
-    | WebhookEventDefinition<"issue-relates-to-relates-to-added">
-    | WebhookEventDefinition<"issue-relates-to-relates-to-removed">;
+    | WebhookEventDefinition<"issue-relates-to-added">
+    | WebhookEventDefinition<"issue-relates-to-removed">;
   issues:
     | WebhookEventDefinition<"issues-assigned">
     | WebhookEventDefinition<"issues-closed">

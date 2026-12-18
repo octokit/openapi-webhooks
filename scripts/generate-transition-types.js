@@ -45,13 +45,13 @@ async function run() {
 
     const [eventName] = emitterEventName.split(".");
 
-    eventsMap[eventName] ||= new Set();
-    eventsMap[eventName].add(emitterEventName);
+    eventsMap[eventName] ||= new Map();
+    eventsMap[eventName].set(emitterEventName, webhookDefinitionKey);
   }
 
   const typeDefinitions = [
     "// THIS FILE IS GENERATED - DO NOT EDIT DIRECTLY",
-    "// make edits in scripts/generate-types.ts",
+    "// make edits in scripts/generate-transition-types.ts",
     "",
     `import type { webhooks as OpenAPIWebhooks } from "@octokit/openapi-webhooks-types";`,
     "",
@@ -62,21 +62,22 @@ async function run() {
 
   // Iterate over event groups and generate types
   for (const [eventName, webhooks] of Object.entries(eventsMap).toSorted()) {
-    const webhookArray = Array.from(webhooks).map((e) =>
-      e.replace(".", "-").replaceAll("_", "-"),
-    );
+    const webhookArray = Array.from(webhooks, ([emitterEventName, key]) => [
+      emitterEventName.replace(".", "-").replaceAll("_", "-"),
+      key,
+    ]);
 
-    if (webhookArray.length > 1 && webhookArray[0] !== eventName) {
+    if (webhookArray.length > 1 && webhookArray[0][0] !== eventName) {
       const webhookTypes = webhookArray.map(
-        (event) =>
-          `export type ${snakeToPascalCase(event)}Event = WebhookEventDefinition<"${event}">;`,
+        ([event, key]) =>
+          `export type ${snakeToPascalCase(event)}Event = WebhookEventDefinition<"${key}">;`,
       );
 
       typeDefinitions.push(...webhookTypes);
     }
 
     const groupedEventType = `export type ${snakeToPascalCase(eventName)}Event = ${webhookArray
-      .map((event) => `WebhookEventDefinition<"${event}">`)
+      .map(([, webhookDefinitionKey]) => `WebhookEventDefinition<"${webhookDefinitionKey}">`)
       .join(" | ")};`;
     typeDefinitions.push(groupedEventType);
   }
@@ -85,9 +86,8 @@ async function run() {
     "export type EventPayloadMap = {",
     ...Object.entries(eventsMap).map(
       ([eventName, webhooks]) =>
-        `"${eventName}": ${Array.from(webhooks)
-          .map((e) => e.replace(".", "-").replaceAll("_", "-"))
-          .map((event) => `WebhookEventDefinition<"${event}">`)
+        `"${eventName}": ${Array.from(webhooks.values())
+          .map((webhookDefinitionKey) => `WebhookEventDefinition<"${webhookDefinitionKey}">`)
           .join(" | ")}`,
     ),
     "};",
